@@ -58,4 +58,41 @@ public static class ReporteConsola
 
         Console.WriteLine();
     }
+    public static void MostrarHechos(IReadOnlyList<ResultadoCargaHechos> resultados)
+    {
+        foreach (var r in resultados)
+        {
+            const string linea = "+---------------------+-------------+--------+-----------+-----------+-----------+-------------+-----------+--------+----------+--------+";
+            Console.WriteLine();
+            Console.WriteLine($"  CARGA DE HECHOS (OpinionesDW)  |  Lote {r.IdLote}  |  {r.FechaInicio:yyyy-MM-dd HH:mm:ss}  |  Modo {r.Modo}");
+            Console.WriteLine(linea);
+            Console.WriteLine("| Tabla de hechos     | Modo        | Leídos | Rechazad. | Limpiados | Insertad. | Actualizad. | Sin camb. | Total  | Tiempo   | Estado |");
+            Console.WriteLine(linea);
+            Console.WriteLine(
+                $"| {r.TablaDestino,-19} | {r.Modo,-11} | {r.RegistrosLeidos,6} | {r.RegistrosRechazados,9} | {r.Limpiados,9} | {r.Insertados,9} | {r.Actualizados,11} | {r.SinCambios,9} | {r.TotalEnTabla,6} | {r.DuracionMs,5} ms | {r.Estado,-6} |");
+            Console.WriteLine(linea);
+
+            if (!r.Exitoso)
+            {
+                Console.WriteLine($"  ERROR: {r.MensajeError}");
+                Console.WriteLine();
+                continue;
+            }
+
+            Console.WriteLine("  Por origen:");
+            foreach (var o in r.PorOrigen)
+                Console.WriteLine($"    {o.TipoOrigen,-17} leídas {o.Leidos,4}   válidas {o.Validos,4}   rechazadas {o.Rechazados,4}");
+
+            if (r.Rechazos.Count > 0)
+            {
+                Console.WriteLine("  Motivos de rechazo (detalle en dbo.LogRechazoHechos):");
+                foreach (var g in r.Rechazos.GroupBy(x => OpinionesClientes.Data.Loaders.FactOpinionesLoader.Resumir(x.Motivo))
+                             .OrderByDescending(g => g.Count()).Take(5))
+                    Console.WriteLine($"    {g.Count(),4}  {g.Key}");
+            }
+
+            Console.WriteLine($"  Control: leídas {r.RegistrosLeidos} = válidas {r.RegistrosLeidos - r.RegistrosRechazados} + rechazadas {r.RegistrosRechazados}");
+            Console.WriteLine();
+        }
+    }
 }

@@ -52,6 +52,11 @@ public static class DependencyInjection
         services.AddSingleton<IDimensionLoader, FuenteDimensionLoader>();
         services.AddSingleton<IDimensionLoader, ClasificacionDimensionLoader>();
 
+        // Carga de la tabla de hechos (después de las dimensiones)
+        services.Configure<CargaHechosOptions>(configuracion.GetSection(CargaHechosOptions.Seccion));
+        services.AddSingleton<IFactTableRepository, SqlFactTableRepository>();
+        services.AddSingleton<IFactLoader, FactOpinionesLoader>();
+
         return services;
     }
 }

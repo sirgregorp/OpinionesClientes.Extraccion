@@ -23,6 +23,7 @@ builder.Services.Configure<ExtraccionOptions>(builder.Configuration.GetSection(E
 builder.Services.AddDataLayer(builder.Configuration);                      // Capa de Datos
 builder.Services.AddSingleton<IExtractionService, ExtractionService>();    // Capa de Aplicación: extracción
 builder.Services.AddSingleton<IDimensionLoadService, DimensionLoadService>(); // Capa de Aplicación: dimensiones del DW
+builder.Services.AddSingleton<IFactLoadService, FactLoadService>();           // Capa de Aplicación: hechos del DW
 builder.Services.AddHostedService<ExtractionWorker>();                     // Worker
 
 var host = builder.Build();

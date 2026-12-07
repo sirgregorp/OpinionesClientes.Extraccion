@@ -132,6 +132,20 @@ Cada cargador sigue la misma plantilla (`DimensionLoaderBase`): lee staging con 
 
 Antes de insertar, `SqlFactTableRepository` copia las filas válidas a `#hechos` con `SqlBulkCopy` y, en una sola transacción: (modo `Completa`) vacía la tabla de hechos; quita de `#hechos` las opiniones que ya están iguales en `Fact_Opiniones`; actualiza las que cambiaron; e inserta solo las nuevas. Cada carga queda en `dbo.LogCargaHechos` y cada rechazo, con su motivo, en `dbo.LogRechazoHechos`.
 
+## Tablero en Power BI
+
+El archivo `powerbi/Tablero_Opiniones_GregoryMota.pbix` se conecta a `.\SQLEXPRESS` (base `OpinionesDW`, modo Import) y usa el modelo estrella tal cual: `Fact_Opiniones` relacionada con las cinco dimensiones por sus llaves. Tiene dos páginas:
+
+| Página | Indicadores |
+|---|---|
+| **Tablero de Opiniones** | Total de opiniones, satisfacción promedio, % de positivas, positivas/neutras/negativas, opiniones por fuente, por clasificación, por categoría de producto y tendencia mensual |
+| **Tablero de Clientes** | Clientes identificados, opiniones anónimas, opiniones por cliente, satisfacción promedio, tabla de opiniones por cliente, clientes por fuente y clientes según la clasificación de sus opiniones |
+
+Las medidas DAX y una consulta SQL por cada visual (para cuadrar los números) están en `database/08_IndicadoresTablero.sql`. Para actualizar los datos después de una carga nueva: abrir el `.pbix` y pulsar **Actualizar**.
+
+![Tablero de Opiniones](docs/tablero_opiniones.jpg)
+![Tablero de Clientes](docs/tablero_clientes.jpg)
+
 ## Atributos de calidad
 
 | Atributo | Cómo se cumple |
